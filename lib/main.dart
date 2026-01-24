@@ -16,109 +16,246 @@ class FarmaciaApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
         useMaterial3: true,
       ),
-      home: const PantallaVenta(),
+      home: const PanelEstrategico(),
     );
   }
 }
 
-class PantallaVenta extends StatefulWidget {
-  const PantallaVenta({super.key});
+class PanelEstrategico extends StatelessWidget {
+  const PanelEstrategico({super.key});
 
-  @override
-  State<PantallaVenta> createState() => _PantallaVentaState();
-}
-
-class _PantallaVentaState extends State<PantallaVenta> {
-  final List<Producto> _productos = const [
-    Producto(nombre: 'Paracetamol 500mg', precio: 2.50),
-    Producto(nombre: 'Ibuprofeno 400mg', precio: 3.20),
-    Producto(nombre: 'Omeprazol 20mg', precio: 4.10),
-    Producto(nombre: 'Alcohol 70% 250ml', precio: 1.80),
-    Producto(nombre: 'Vitamina C 1g', precio: 5.00),
-    Producto(nombre: 'Jarabe para tos 120ml', precio: 6.75),
-    Producto(nombre: 'Crema antibiotica 30g', precio: 7.40),
+  static const List<_ResumenKpi> _kpis = [
+    _ResumenKpi(
+      titulo: 'Inventario en tiempo real',
+      valor: '12,480',
+      detalle: 'unidades activas',
+      icono: Icons.inventory_2_outlined,
+    ),
+    _ResumenKpi(
+      titulo: 'Margen promedio',
+      valor: '38%',
+      detalle: 'meta mensual',
+      icono: Icons.trending_up,
+    ),
+    _ResumenKpi(
+      titulo: 'Ventas del día',
+      valor: '\$24,980',
+      detalle: '247 tickets',
+      icono: Icons.receipt_long_outlined,
+    ),
+    _ResumenKpi(
+      titulo: 'Alertas de caducidad',
+      valor: '18',
+      detalle: 'próximos 60 días',
+      icono: Icons.event_busy_outlined,
+    ),
   ];
-
-  final Map<Producto, int> _carrito = {};
-
-  void _agregarAlCarrito(Producto producto) {
-    setState(() {
-      _carrito.update(producto, (cantidad) => cantidad + 1, ifAbsent: () => 1);
-    });
-  }
-
-  double get _total {
-    double total = 0;
-    _carrito.forEach((producto, cantidad) {
-      total += producto.precio * cantidad;
-    });
-    return total;
-  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Farmacia POS - Caja'),
+        title: const Text('Farmacia POS - Panel Estratégico'),
         backgroundColor: Colors.green,
         foregroundColor: Colors.white,
       ),
-      body: Row(
+      body: ListView(
+        padding: const EdgeInsets.all(24),
         children: [
-          Expanded(
-            flex: 3,
-            child: _PanelProductos(
-              productos: _productos,
-              onAgregar: _agregarAlCarrito,
-            ),
+          Text(
+            'Control total del punto de venta, inventario y analítica',
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
           ),
-          const VerticalDivider(width: 1),
-          Expanded(
-            flex: 2,
-            child: _PanelCarrito(carrito: _carrito),
+          const SizedBox(height: 8),
+          Text(
+            'Gestiona productos por marca, caducidad, sustancia y función. '
+            'Conecta sucursales, controla márgenes y analiza el negocio con IA.',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Colors.black54,
+                ),
           ),
+          const SizedBox(height: 24),
+          _BuscadorSintomas(),
+          const SizedBox(height: 24),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final crossAxisCount = constraints.maxWidth > 1100
+                  ? 4
+                  : constraints.maxWidth > 800
+                      ? 2
+                      : 1;
+              return GridView.count(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisCount: crossAxisCount,
+                crossAxisSpacing: 16,
+                mainAxisSpacing: 16,
+                childAspectRatio: 2.6,
+                children: _kpis
+                    .map(
+                      (kpi) => _TarjetaKpi(
+                        titulo: kpi.titulo,
+                        valor: kpi.valor,
+                        detalle: kpi.detalle,
+                        icono: kpi.icono,
+                      ),
+                    )
+                    .toList(),
+              );
+            },
+          ),
+          const SizedBox(height: 32),
+          Text(
+            'Módulos clave',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+          ),
+          const SizedBox(height: 16),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final crossAxisCount = constraints.maxWidth > 1000 ? 3 : 1;
+              return GridView.count(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisCount: crossAxisCount,
+                crossAxisSpacing: 16,
+                mainAxisSpacing: 16,
+                childAspectRatio: 1.8,
+                children: const [
+                  _TarjetaModulo(
+                    titulo: 'Inventario inteligente',
+                    descripcion:
+                        'Alta, edición y categorización por marca, caducidad, '
+                        'sustancia y función terapéutica con alertas automáticas.',
+                    icono: Icons.category_outlined,
+                  ),
+                  _TarjetaModulo(
+                    titulo: 'Precios y stock en tiempo real',
+                    descripcion:
+                        'Administra costo, venta, margen y movimientos de stock '
+                        'con histórico de ajustes y recomendaciones de margen.',
+                    icono: Icons.price_change_outlined,
+                  ),
+                  _TarjetaModulo(
+                    titulo: 'Ventas con código de barras',
+                    descripcion:
+                        'Escaneo rápido, tickets detallados y registro diario '
+                        'con conciliación automática por cajero.',
+                    icono: Icons.qr_code_scanner_outlined,
+                  ),
+                  _TarjetaModulo(
+                    titulo: 'Sucursales conectadas',
+                    descripcion:
+                        'Traspasos entre sucursales, niveles de stock por sede y '
+                        'control centralizado de inventario.',
+                    icono: Icons.store_mall_directory_outlined,
+                  ),
+                  _TarjetaModulo(
+                    titulo: 'Analítica y cierres de corte',
+                    descripcion:
+                        'Gráficos por día, mes o año con ventas, gastos, ganancias '
+                        'y comparativos históricos.',
+                    icono: Icons.insights_outlined,
+                  ),
+                  _TarjetaModulo(
+                    titulo: 'IA predictiva y auditorías',
+                    descripcion:
+                        'Pronóstico de demanda, flujo de caja y auditorías '
+                        'inteligentes para anticipar riesgos.',
+                    icono: Icons.auto_graph_outlined,
+                  ),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 32),
+          _SeccionOperativa(),
         ],
       ),
-      bottomNavigationBar: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-        color: Colors.green.shade700,
+    );
+  }
+}
+
+class _BuscadorSintomas extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 0,
+      color: Colors.green.shade50,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              children: [
-                const Text(
-                  'Total',
-                  style: TextStyle(
-                    fontSize: 20,
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  '\$${_total.toStringAsFixed(2)}',
-                  style: const TextStyle(
-                    fontSize: 22,
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-            ElevatedButton(
-              onPressed: _carrito.isEmpty ? null : () {},
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: Colors.green.shade800,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 28,
-                  vertical: 14,
-                ),
+            const Icon(Icons.search, color: Colors.green),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Buscar por síntomas: tos, migraña, alergias...',
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: Colors.green.shade900,
+                    ),
               ),
-              child: const Text(
-                'Cobrar',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
+            FilledButton(
+              onPressed: () {},
+              child: const Text('Explorar'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TarjetaKpi extends StatelessWidget {
+  const _TarjetaKpi({
+    required this.titulo,
+    required this.valor,
+    required this.detalle,
+    required this.icono,
+  });
+
+  final String titulo;
+  final String valor;
+  final String detalle;
+  final IconData icono;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            CircleAvatar(
+              backgroundColor: Colors.green.shade100,
+              child: Icon(icono, color: Colors.green.shade800),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    titulo,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    valor,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                  Text(
+                    detalle,
+                    style: const TextStyle(color: Colors.black54),
+                  ),
+                ],
               ),
             ),
           ],
@@ -128,112 +265,151 @@ class _PantallaVentaState extends State<PantallaVenta> {
   }
 }
 
-class _PanelProductos extends StatelessWidget {
-  const _PanelProductos({
-    required this.productos,
-    required this.onAgregar,
+class _TarjetaModulo extends StatelessWidget {
+  const _TarjetaModulo({
+    required this.titulo,
+    required this.descripcion,
+    required this.icono,
   });
 
-  final List<Producto> productos;
-  final void Function(Producto producto) onAgregar;
+  final String titulo;
+  final String descripcion;
+  final IconData icono;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        const Padding(
-          padding: EdgeInsets.all(16),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              'Productos',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-          ),
-        ),
-        Expanded(
-          child: ListView.separated(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: productos.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 12),
-            itemBuilder: (context, index) {
-              final producto = productos[index];
-              return Card(
-                child: ListTile(
-                  title: Text(producto.nombre),
-                  subtitle: Text('\$${producto.precio.toStringAsFixed(2)}'),
-                  trailing: ElevatedButton(
-                    onPressed: () => onAgregar(producto),
-                    child: const Text('Add'),
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icono, size: 32, color: Colors.green.shade700),
+            const SizedBox(height: 16),
+            Text(
+              titulo,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
                   ),
-                ),
-              );
-            },
-          ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              descripcion,
+              style: const TextStyle(color: Colors.black54),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
 
-class _PanelCarrito extends StatelessWidget {
-  const _PanelCarrito({required this.carrito});
-
-  final Map<Producto, int> carrito;
-
+class _SeccionOperativa extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        const Padding(
-          padding: EdgeInsets.all(16),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              'Carrito',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-          ),
-        ),
-        Expanded(
-          child: carrito.isEmpty
-              ? const Center(
-                  child: Text(
-                    'Carrito vacio',
-                    style: TextStyle(fontSize: 16, color: Colors.black54),
+    return Card(
+      color: Colors.white,
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Gestión de usuarios y tablero personalizable',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                   ),
-                )
-              : ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: carrito.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final producto = carrito.keys.elementAt(index);
-                    final cantidad = carrito[producto] ?? 0;
-                    final subtotal = producto.precio * cantidad;
-                    return Card(
-                      child: ListTile(
-                        title: Text(producto.nombre),
-                        subtitle: Text(
-                          '\$${producto.precio.toStringAsFixed(2)} x $cantidad',
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Perfiles con permisos, tablero por rol y flujos de '
+                    'autorización para descuentos, devoluciones y traspasos.',
+                    style: TextStyle(color: Colors.black54),
+                  ),
+                  const SizedBox(height: 20),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: const [
+                      _EtiquetaInfo(texto: 'Roles y permisos'),
+                      _EtiquetaInfo(texto: 'Bitácora diaria'),
+                      _EtiquetaInfo(texto: 'Alertas por sucursal'),
+                      _EtiquetaInfo(texto: 'Tablero KPI'),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 24),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Cierre de caja y reportes',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
                         ),
-                        trailing: Text(
-                          '\$${subtotal.toStringAsFixed(2)}',
-                          style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Resumen de ventas, gastos y ganancias en minutos. '
+                    'Exporta reportes automáticos y compara sucursales.',
+                    style: TextStyle(color: Colors.black54),
+                  ),
+                  const SizedBox(height: 20),
+                  LinearProgressIndicator(
+                    value: 0.76,
+                    backgroundColor: Colors.green.shade50,
+                    color: Colors.green.shade600,
+                    minHeight: 8,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Meta mensual de ventas 76%',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Colors.black54,
                         ),
-                      ),
-                    );
-                  },
-                ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
 
-class Producto {
-  const Producto({required this.nombre, required this.precio});
+class _EtiquetaInfo extends StatelessWidget {
+  const _EtiquetaInfo({required this.texto});
 
-  final String nombre;
-  final double precio;
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    return Chip(
+      label: Text(texto),
+      backgroundColor: Colors.green.shade50,
+      side: BorderSide(color: Colors.green.shade100),
+    );
+  }
+}
+
+class _ResumenKpi {
+  const _ResumenKpi({
+    required this.titulo,
+    required this.valor,
+    required this.detalle,
+    required this.icono,
+  });
+
+  final String titulo;
+  final String valor;
+  final String detalle;
+  final IconData icono;
 }
